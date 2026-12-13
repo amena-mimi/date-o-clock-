@@ -1,10 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1d1433">
 <title>Date O’Clock</title>
 <meta name="claude:search" content="A two-player landscape street date game with room codes, party chat and solo practice. Walk, hug, dance, eat street food, take a Polaroid, ride a bike and pet cats on a fairy-lit illustrated street.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-html,body{height:100%;overflow:hidden;background:#1d1433;font-family:Nunito,ui-rounded,system-ui,sans-serif;color:#fff1d8}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:#1d1433;font-family:Nunito,ui-rounded,system-ui,sans-serif;color:#fff1d8}
 #stage{position:absolute;width:1344px;height:756px;transform-origin:0 0}
 .sc,.sc>img.bg,canvas#cv{position:absolute;left:0;top:0;width:1344px;height:756px}
 [hidden]{display:none!important}
@@ -23,6 +24,7 @@ input{user-select:text;-webkit-user-select:text;font-size:22px;font-weight:800;f
 @media (orientation:portrait) and (max-width:700px){#turn{display:grid}}
 </style></head><body>
 <div id="stage">
+<button class="at plum" id="fsb" aria-label="Full screen" style="left:296px;top:28px;width:46px;height:46px;border-radius:50%;font-size:22px;z-index:8;padding:0">⛶</button>
 <div class="sc" id="title"><img class="bg" data-a="title" alt="Date O’Clock">
 <button class="at" id="set" style="left:25px;top:26px;width:126px;height:38px" aria-label="Settings"></button>
 <button class="at" id="how" style="left:1155px;top:26px;width:164px;height:38px" aria-label="How to play"></button>
@@ -75,7 +77,13 @@ const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const IMG={};for(const k in ART){IMG[k]=new Image();IMG[k].src=ART[k]}
 all('[data-a]').forEach(e=>{if(e.tagName=='IMG')e.src=ART[e.dataset.a];else{e.style.background=`url(${ART[e.dataset.a]}) center/100% 100%`;e.setAttribute('aria-label',e.getAttribute('aria-label')||e.dataset.a)}});
 let S=1;function size(){S=Math.min(innerWidth/1344,innerHeight/756);$('stage').style.transform=`translate(${(innerWidth-1344*S)/2}px,${(innerHeight-756*S)/2}px) scale(${S})`}
-addEventListener('resize',size);size();
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.visualViewport)visualViewport.addEventListener('resize',size);size();
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function goFS(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||fsEl())return;try{const r=f.call(e);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}).catch(()=>{})}catch(x){}}
+function stopFS(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsEl())f.call(document)}
+document.addEventListener('fullscreenchange',()=>{size();$('fsb').textContent=fsEl()?'✕':'⛶'});document.addEventListener('webkitfullscreenchange',()=>{size();$('fsb').textContent=fsEl()?'✕':'⛶'});
+$('fsb').onclick=()=>fsEl()?stopFS():goFS();
+if(matchMedia('(pointer:coarse)').matches)addEventListener('pointerdown',()=>goFS(),{once:true});
 
 const STREET_SPOTS=[['pp',1180,525,'Eat pani puri',10,'Pani Puri'],['sh',230,495,'Order shawarma & momos',2,'Shawarma'],['ma',430,455,'Order a dessert',2,'Mango Maggi'],['dan',672,430,'Dance',1,'Dance Floor'],['bike',1080,665,'Ride the bike',1,'Bike Ride'],['rose',1000,485,'Rose & Polaroid',1],['dr',400,665,'Have drinks',1]];
 const STREET_CATS=[['c1',850,625,85],['c2',880,555,95],['c3',560,470,60],['c4',770,475,65]];
